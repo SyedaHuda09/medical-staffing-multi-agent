@@ -1,73 +1,123 @@
 # Multi-Agent Medical Staffing & Shift Allocation
 
-An explainable, deterministic multi-agent-style system for allocating qualified healthcare staff to open shifts. Built with Python, Pydantic, and FastAPI.
+An explainable Python-based staffing allocation system that evaluates healthcare staff against open shifts using specialist pipeline stages, explicit eligibility constraints, deterministic assignment logic, and a REST API.
 
-> **Demo only:** This repository uses synthetic data. It is not a clinical, employment, or regulatory decision system. A real deployment requires local labor-law, credentialing, privacy, rest-period, and human-review controls.
+> **Demo / portfolio project:** Uses synthetic data and is not a clinical, employment, or regulatory decision system. Any real deployment would require human review, privacy controls, credential validation, local labor-law rules, rest-period requirements, and organization-specific policies.
 
-## Features
-- Specialist agents for demand analysis, eligibility, allocation, and compliance audit
-- Hard constraints for role, skills, availability, and maximum weekly hours
-- Explainable assignment decisions and reasons for unfilled shifts
-- REST API with interactive Swagger documentation
-- Automated tests for core allocation rules
-- Deterministic allocation: no LLM can override qualification or hour constraints
+## Why this project
+
+This project demonstrates how an AI/automation solution can combine:
+
+- business rules and hard constraints
+- agent-style task decomposition
+- explainable decision outputs
+- structured data validation
+- REST API delivery
+- automated testing
+
+The design deliberately keeps qualification and hour constraints deterministic so a future LLM layer cannot override safety-critical business rules.
 
 ## Architecture
 
 ```mermaid
 flowchart TD
-    A[Staff and open shifts] --> B[Demand analysis agent]
-    B --> C[Eligibility agent]
-    C --> D[Allocation agent]
-    D --> E[Compliance audit agent]
-    E --> F[Explainable allocation report]
+    A[Staff + Open Shifts] --> B[Demand Analysis]
+    B --> C[Eligibility Evaluation]
+    C --> D[Allocation]
+    D --> E[Compliance Audit]
+    E --> F[Explainable Allocation Report]
     F --> G[FastAPI]
 ```
 
-## Run locally (Python 3.10+)
+## Current capabilities
+
+- Demand-analysis, eligibility, allocation, and compliance-audit stages
+- Role and skill matching
+- Availability checks
+- Maximum weekly-hours constraint
+- Priority-aware shift processing
+- Explainable assignment decisions
+- Reasons for unfilled shifts
+- FastAPI REST endpoints
+- Swagger / OpenAPI documentation
+- Automated tests for allocation rules
+- Deterministic results for repeatable demos
+
+## Allocation logic
+
+1. Match the required role.
+2. Check staff availability.
+3. Require all skills listed for the shift.
+4. Reject assignments that exceed maximum weekly hours.
+5. Process higher-priority shifts first.
+6. Among eligible candidates, prefer the lowest current-hours / maximum-hours ratio.
+7. Break ties deterministically by staff ID.
+8. Return an explainable allocation result.
+
+## API
+
+- `GET /health` — service health
+- `GET /demo-data` — synthetic staff and shift data
+- `POST /allocate` — execute the allocation pipeline
+
+Run locally:
 
 ```bash
 python -m venv .venv
-# Windows PowerShell: .venv\Scripts\Activate.ps1
-# macOS/Linux: source .venv/bin/activate
+
+# Windows PowerShell
+.venv\Scripts\Activate.ps1
+
+# macOS/Linux
+source .venv/bin/activate
+
 pip install -r requirements.txt
 uvicorn app.main:app --reload
 ```
 
-Open http://127.0.0.1:8000/docs.
+Then open:
 
-## API
-- `GET /health` — health check
-- `GET /demo-data` — synthetic staff and shift data
-- `POST /allocate` — execute the allocation pipeline
-
-## Allocation rules
-1. Required role must match.
-2. Staff must be available for the shift type.
-3. Staff must hold every required skill.
-4. The assignment must not exceed maximum weekly hours.
-5. Among eligible candidates, choose the lowest current-hours / maximum-hours ratio; break ties by staff ID.
-6. Process higher-priority shifts first.
-
-This baseline does not yet model rest periods, overtime law, consecutive shifts, leave, collective agreements, location, or long-term fairness. These are explicit future improvements, not claimed capabilities.
-
-## Roadmap
-- [ ] PostgreSQL persistence and migrations
-- [ ] LangChain/LangGraph conversational intake and explanation layer
-- [ ] OpenAI tool calling for natural-language requests (never for hard eligibility decisions)
-- [ ] Authentication and role-based access control
-- [ ] Rest-period and consecutive-shift constraints
-- [ ] Docker, CI, and deployment
-- [ ] LangSmith tracing for optional LLM workflows
+```
+http://127.0.0.1:8000/docs
+```
 
 ## Project structure
+
 ```text
 app/
   __init__.py
   agents.py
   main.py
   models.py
+
 tests/
   test_allocator.py
+
 requirements.txt
 ```
+
+## Roadmap
+
+The repository is intentionally separated into a deterministic decision layer and optional AI capabilities.
+
+- [ ] PostgreSQL persistence
+- [ ] LangChain / LangGraph conversational intake layer
+- [ ] OpenAI tool calling for natural-language requests
+- [ ] Human approval workflow
+- [ ] Authentication and role-based access control
+- [ ] Rest-period and consecutive-shift constraints
+- [ ] Docker + CI/CD
+- [ ] LangSmith tracing for optional LLM workflows
+- [ ] Deployment architecture
+
+## Engineering principles
+
+**AI where it helps, deterministic rules where they matter.**
+
+An LLM can interpret natural-language requests or generate explanations, but hard eligibility constraints should remain testable and enforceable in code.
+
+## Portfolio relevance
+
+This project demonstrates skills relevant to:
+
+**AI Engineering · Agentic Systems · Python · FastAPI · Automation · Decision Support · Business Rules · Testing**
